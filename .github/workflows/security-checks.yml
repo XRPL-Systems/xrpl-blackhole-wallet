@@ -1,0 +1,32 @@
+name: Security checks
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Reject Cyrillic text
+        run: |
+          if grep -RInP '[\x{0400}-\x{04FF}]' --exclude-dir=.git .; then
+            exit 1
+          fi
+
+      - name: Reject family seeds
+        run: |
+          if grep -RInE 's[1-9A-HJ-NP-Za-km-z]{28,35}' --exclude-dir=.git .; then
+            exit 1
+          fi
+
+      - name: Check JavaScript syntax
+        run: node --check assets/js/public-layout.js
